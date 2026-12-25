@@ -1,7 +1,7 @@
 // Создано программой tools/build-sw.js. Руками не править.
 // Хранит всю программу в телефоне, чтобы она открывалась без интернета.
 const PREFIX = 'k-mashine-files-';
-const CACHE = PREFIX + 'ee0657a16ed2';
+const CACHE = PREFIX + 'f1b4e12bf7f0';
 const FILES = [
   "./",
   "index.html",
@@ -10,6 +10,7 @@ const FILES = [
   "css/style.css",
   "js/app.js",
   "js/compass.js",
+  "js/confetti.js",
   "js/demo.js",
   "js/geo.js",
   "js/gps.js",

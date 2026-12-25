@@ -6,6 +6,7 @@ import { createStore, idbBackend, localBackend } from './storage.js';
 import { realSensors } from './sensors.js';
 import { decide } from './view.js';
 import { createDemo } from './demo.js';
+import { launchConfetti } from './confetti.js';
 
 const $ = id => document.getElementById(id);
 const isDemo = new URLSearchParams(location.search).get('demo') === '1';
@@ -399,14 +400,18 @@ $('arrow-help').onclick = () => $('compass-dialog').showModal();
 
 // ---------- Первый запуск ----------
 
+let stopConfetti = () => {};
 async function openGreeting() {
   try {
     const r = await fetch('greeting.txt');
     if (r.ok) setText($('greeting-text'), (await r.text()).trim());
   } catch { /* останется заголовок «С Рождеством!» */ }
   show('greeting');
+  stopConfetti();
+  try { stopConfetti = launchConfetti(); } catch { /* без салюта, но с поздравлением */ }
 }
 $('greeting-next').onclick = () => {
+  stopConfetti();
   try { if (installed && !isDemo) localStorage.setItem(SEEN_KEY, '1'); } catch { /* память полна: поздравление покажется ещё раз */ }
   show('howto');
 };

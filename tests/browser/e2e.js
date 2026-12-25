@@ -105,7 +105,11 @@ const scenarios = {
 
     p = await openTab(); await p.gps(...CAR, 45); await p.go();
     await p.until("!document.getElementById('greeting').hidden"); await p.until("document.getElementById('greeting-text').textContent.length > 0");
-    await p.shot('02-greeting'); await p.click('greeting-next'); assert.equal(await p.screen(), 'howto'); await p.shot('03-howto');
+    const colored = "const c = document.querySelector('canvas'); return !!c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v > 0)";
+    for (const n of [1, 2, 3]) { await sleep(450); await p.shot(`02-confetti-${n}`); if (n === 2) assert.equal(await p.js(colored), true); }
+    assert.equal(await p.js("document.elementFromPoint(206, 810).id"), 'greeting-next');
+    await p.until("!document.querySelector('canvas')", 9000); await p.shot('02-greeting'); ok('поздравление: конфетти летит, кнопку не закрывает и само исчезает');
+    await p.click('greeting-next'); assert.equal(await p.screen(), 'howto'); await p.shot('03-howto');
     await p.click('howto-next'); assert.equal(await p.screen(), 'home');
     await p.until("document.getElementById('home-accuracy').textContent === '45 м'"); await p.shot('04-home'); ok('первый запуск: поздравление, три шага, главный экран с точностью GPS');
 

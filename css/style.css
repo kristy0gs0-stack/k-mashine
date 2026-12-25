@@ -48,6 +48,8 @@ button:active { transform: scale(.98); }
 .offline { font-size: 1rem; color: var(--lichen); }
 .offline.ready { color: var(--snow); }
 .offline.failed { color: var(--float); }
+/* pointer-events: нажатия проходят сквозь салют */
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
 .tree { height: 32dvh; max-width: 100%; margin: 0 auto; }
 #greeting h1 { font-size: 2.75rem; }
 #greeting-text { white-space: pre-line; font-size: 1.25rem; overflow-wrap: anywhere; }
