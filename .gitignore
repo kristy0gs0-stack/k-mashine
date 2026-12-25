@@ -1,0 +1,11 @@
+# временные файлы и служебные файлы macOS
+.tmp/
+._*
+.DS_Store
+node_modules/
+.claude/
+# секреты
+.env
+.env.*
+*.pem
+*.key

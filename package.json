@@ -1,0 +1,13 @@
+{
+  "name": "k-mashine",
+  "version": "1.0.0",
+  "description": "К машине: стрелка и расстояние до оставленной машины. Работает без интернета.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-timeout=20000 tests/*.test.js",
+    "test:browser": "node tests/browser/e2e.js",
+    "build": "node tools/build-wmm.js && node tools/build-sw.js",
+    "start": "node tools/serve.js"
+  }
+}

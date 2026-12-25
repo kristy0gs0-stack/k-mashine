@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Программе запрещено обращаться к любым чужим серверам -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>К машине</title>
+<meta name="description" content="Стрелка и расстояние до оставленной машины. Работает без интернета.">
+<meta name="theme-color" content="#0a1f16">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="К машине">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div id="demo-ribbon" hidden>ДЕМО, координаты выдуманы</div>
+<main id="app">
+
+  <section id="loading" class="screen"><p class="lead">Открываю…</p></section>
+
+  <section id="install" class="screen" hidden>
+    <h1>К машине</h1>
+    <p class="lead">Покажет стрелкой, где вы оставили машину. Без рекламы и без интернета.</p>
+    <div class="push"></div>
+    <p class="offline" data-offline></p>
+    <button id="install-button" class="primary" hidden>Установить на телефон</button>
+    <div id="install-android" class="steps-plain" hidden>
+      <p>Откройте эту ссылку в Chrome, нажмите <b>⋮</b> вверху справа, затем «Добавить на главный экран» и «Установить».</p>
+    </div>
+    <div id="install-iphone" class="steps-plain" hidden>
+      <p>Откройте эту ссылку в Safari, нажмите «Поделиться» (квадрат со стрелкой вверх), затем «На экран „Домой“».</p>
+    </div>
+    <div id="install-desktop" class="steps-plain" hidden>
+      <p>Это программа для телефона. Откройте ссылку на телефоне.</p>
+      <p><a href="?demo=1">Посмотреть демо на компьютере</a></p>
+    </div>
+    <p id="install-done" class="steps-plain" hidden>Установлено. Закройте браузер и откройте «К машине» с главного экрана телефона.</p>
+    <button id="install-skip" class="quiet">Открыть без установки</button>
+  </section>
+
+  <section id="greeting" class="screen" hidden>
+    <img class="tree" src="icons/tree.svg" alt="">
+    <h1>С Рождеством!</h1>
+    <p id="greeting-text"></p>
+    <div class="push"></div>
+    <button id="greeting-next" class="primary">Дальше</button>
+  </section>
+
+  <section id="howto" class="screen" hidden>
+    <h1>Как пользоваться</h1>
+    <ol>
+      <li><b>Запомните машину.</b> Встаньте рядом с ней, нажмите большую кнопку и дождитесь слов «Машина запомнена».</li>
+      <li><b>Гуляйте.</b> Интернет не нужен. Программу можно закрыть.</li>
+      <li><b>Возвращайтесь.</b> Откройте программу, держите телефон перед собой и идите по стрелке.</li>
+    </ol>
+    <p class="note">Стрелка показывает по прямой, без учёта рек и болот. Обычный компас она не заменяет.</p>
+    <div class="push"></div>
+    <p class="offline" data-offline></p>
+    <button id="howto-next" class="primary">Начать</button>
+    <p class="note center">Телефон спросит про местоположение. Выберите «Точное» и «При использовании приложения».</p>
+  </section>
+
+  <section id="broken" class="screen" hidden>
+    <h1>Память телефона не отвечает</h1>
+    <p class="lead">Не получилось прочитать, где машина. Точка могла сохраниться, поэтому новую пока не записывайте.</p>
+    <div class="push"></div>
+    <button id="broken-retry" class="primary">Попробовать ещё раз</button>
+  </section>
+
+  <section id="home" class="screen" hidden>
+    <h1>К машине</h1>
+    <div class="push"></div>
+    <div class="gauge">
+      <p class="gauge-label">Точность GPS сейчас</p>
+      <p id="home-accuracy" class="gauge-value"></p>
+      <p id="home-hint" class="gauge-hint"></p>
+      <button id="home-geo" class="secondary" hidden>Как включить</button>
+    </div>
+    <button id="remember" class="primary huge">Запомнить машину</button>
+    <button id="home-help" class="quiet">Как пользоваться</button>
+  </section>
+
+  <section id="find" class="screen" hidden>
+    <div class="topline"><span id="gps"></span><span id="saved"></span></div>
+    <div id="dial" role="img">
+      <svg viewBox="-118 -118 236 236" aria-hidden="true">
+        <circle class="ring" r="102"/>
+        <g id="north"><circle cy="-102" r="14"/><text y="-95">С</text></g>
+        <g id="arrow"><path d="M0 -84 L66 -8 H27 V78 H-27 V-8 H-66 Z"/></g>
+      </svg>
+      <p id="dial-text"></p>
+    </div>
+    <p id="distance"></p>
+    <p id="status"></p>
+    <button id="find-action" class="secondary" hidden></button>
+    <button id="arrow-help" class="quiet">Стрелка врёт?</button>
+    <div class="row">
+      <button id="new-point" class="small">Новая точка</button>
+      <button id="coords-button" class="small">Координаты</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="save-dialog" aria-labelledby="save-title">
+  <h2 id="save-title"></h2>
+  <p id="save-text"></p>
+  <button id="save-main" class="primary"></button>
+  <button id="save-alt" class="secondary"></button>
+</dialog>
+
+<dialog id="point-dialog" aria-labelledby="point-title">
+  <h2 id="point-title">Заменить точку?</h2>
+  <p id="point-text"></p>
+  <button id="point-cancel" class="primary">Оставить как есть</button>
+  <button id="point-new" class="secondary">Запомнить новую здесь</button>
+  <button id="point-restore" class="secondary"></button>
+</dialog>
+
+<dialog id="coords-dialog" aria-labelledby="coords-title">
+  <h2 id="coords-title">Координаты</h2>
+  <p id="coords-text"></p>
+  <p id="coords-status" role="status"></p>
+  <button id="coords-copy" class="primary">Скопировать</button>
+  <button id="coords-close" class="secondary">Закрыть</button>
+  <p class="note">Если заблудились или нужна помощь, звоните 112 и продиктуйте свои координаты.</p>
+  <p class="note" id="coords-storage"></p>
+  <button id="coords-help" class="quiet">Инструкция и поздравление</button>
+</dialog>
+
+<dialog id="compass-dialog" aria-labelledby="compass-title">
+  <h2 id="compass-title" tabindex="-1" autofocus>Если стрелка врёт</h2>
+  <ol>
+    <li>Отойдите от машины и металла хотя бы на 10 шагов. Снимите чехол с магнитом.</li>
+    <li>Покрутите телефон в воздухе восьмёркой 10–15 секунд.</li>
+    <li>Пройдите 20 шагов прямо, держа телефон перед собой. Программа сравнит компас с вашим движением и предупредит, если он врёт.</li>
+  </ol>
+  <button class="primary" data-close>Понятно</button>
+</dialog>
+
+<dialog id="geo-dialog" aria-labelledby="geo-title">
+  <h2 id="geo-title" tabindex="-1" autofocus>Как включить местоположение</h2>
+  <p>Без него программа не знает, где вы. Координаты остаются только в этом телефоне.</p>
+  <h3>Android</h3>
+  <ol>
+    <li>Проведите по экрану сверху вниз и включите «Местоположение» («Геолокация»).</li>
+    <li>Откройте Настройки, Приложения, «К машине» (если её там нет, Chrome), Разрешения, Местоположение.</li>
+    <li>Выберите «Разрешить только во время использования» и включите «Точное местоположение».</li>
+    <li>Если не помогло: Chrome, <b>⋮</b>, Настройки, Настройки сайтов, Местоположение. Разрешите этот сайт.</li>
+  </ol>
+  <h3>iPhone</h3>
+  <ol>
+    <li>Настройки, Конфиденциальность и безопасность, Службы геолокации: включите.</li>
+    <li>Там же «Сайты Safari»: «При использовании» и «Точная геопозиция».</li>
+    <li>Закройте программу и откройте снова.</li>
+  </ol>
+  <button id="geo-retry" class="primary">Проверить ещё раз</button>
+</dialog>
+
+<aside id="demo-panel" hidden aria-label="Управление демо"></aside>
+</body>
+</html>
